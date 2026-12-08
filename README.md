@@ -1,6 +1,6 @@
-# Lippy Robotics Labs — Tolliver Website
+# Lippy Tech Labs — Tolliver Website
 
-This repository is the source for the Lippy Robotics Labs website, published via GitHub Pages: https://patevan9.github.io/lippyrobotics.github.io/
+This repository is the source for the Lippy Tech Labs website, published via GitHub Pages: https://patevan9.github.io/lippyrobotics.github.io/
 
 It's the public home for **Tolliver**, a private, local-first AI companion for Android — no cloud, no subscriptions, no account required.
 
