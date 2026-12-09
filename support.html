@@ -187,7 +187,18 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
       padding: 0 2rem;
     }
 
-    /* ── SUCCESS MESSAGE ── */
+    /* ── SUCCESS MESSAGE (high contrast, overrides library defaults) ── */
+    [data-fs-success] { scroll-margin-top: 140px; }
+    [data-fs-success].shown, [data-fs-success][style*="block"] {
+      background: #0f3d36 !important;
+      border: 2px solid #3fe0c0 !important;
+      color: #ffffff !important;
+    }
+    [data-fs-success] .success-title { color: #7ff5dd !important; font-weight: 400; font-size: 2rem; }
+    [data-fs-success] .success-sub { color: #f2f6f8 !important; font-size: 1rem; }
+    [data-fs-success]:focus { outline: none; }
+    .form-submit.sent, .form-submit.sent:disabled { opacity: 1; background: #3fe0c0; color: #06201b; border-color: #3fe0c0; }
+
     [data-fs-success] {
       display: none;
       background: rgba(0,255,208,0.07);
@@ -213,7 +224,7 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     }
 
     /* ── GLOBAL ERROR ── */
-    [data-fs-error]:not([data-fs-error=""]) {
+    div[data-fs-error]:not(:empty) {
       display: block;
       background: rgba(224,120,120,0.08);
       border: 1px solid rgba(224,120,120,0.25);
@@ -329,6 +340,8 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     .form-textarea[aria-invalid="true"] {
       border-color: var(--error);
     }
+
+    span[data-fs-error]:empty { display: none !important; }
 
     /* ── FIELD ERROR MESSAGES ── */
     [data-fs-error]:not(:empty) {
@@ -527,7 +540,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <div class="form-wrap">
 
   <!-- Success message — shown by Formspree after send -->
-  <div data-fs-success>
+  <div data-fs-success role="status" tabindex="-1">
     <p class="success-title">Message sent.</p>
     <p class="success-sub">Thank you for reaching out. We&rsquo;ll get back to you as soon as we can.<br>Your feedback helps make Tolliver better for everyone.</p>
   </div>
@@ -715,7 +728,29 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   };
   formspree('initForm', {
     formElement: '#tolliver-support-form',
-    formId: 'mqevwnjl'
+    formId: 'mqevwnjl',
+    onSuccess: function () { showSent(); }
+  });
+  // After sending: move to the "Message sent" box and change the button
+  function showSent() {
+    var box = document.querySelector('[data-fs-success]');
+    var btn = document.querySelector('.form-submit');
+    if (!box || box.dataset.done) return;
+    box.dataset.done = '1';
+    box.classList.add('shown');
+    box.style.display = 'block';
+    function markBtn() { if (btn) { btn.textContent = 'Message sent \u2713'; btn.disabled = true; btn.classList.add('sent'); } }
+    markBtn(); setTimeout(markBtn, 150); setTimeout(markBtn, 600);
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    box.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    try { box.focus({ preventScroll: true }); } catch (e) {}
+  }
+  document.addEventListener('DOMContentLoaded', function () {
+    var box = document.querySelector('[data-fs-success]');
+    if (!box || !window.MutationObserver) return;
+    new MutationObserver(function () {
+      if (getComputedStyle(box).display !== 'none') showSent();
+    }).observe(box, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
   });
 </script>
 <script src="https://unpkg.com/@formspree/ajax@1" defer></script>
